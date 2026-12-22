@@ -5,8 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { almacenCuenta, almacenEjemplo, iniciarCuenta, type Almacen } from "./almacen";
 import { CORREO_DUENA, entrar, escucharSesion, esLaDuena, reclamarEnlace, salir, type Usuario } from "./firebase";
 
-/** Solo para pruebas en el computador (localhost/?prueba): datos en memoria, sin Firebase. */
-const modoPrueba = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("prueba");
+/** Vista de prueba (?prueba): datos de ejemplo en memoria, sin Firebase ni login.
+ *  TEMPORAL: abierta también en la web publicada; volver a limitarla a localhost/127.0.0.1. */
+const modoPrueba = () => new URLSearchParams(location.search).has("prueba");
 
 export type Sesion =
   | { modo: "cargando" }
