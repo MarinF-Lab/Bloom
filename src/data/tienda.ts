@@ -5,6 +5,9 @@
 import type { Config, Temporada } from "../core/modelo";
 import { clp } from "../core/money";
 
+/** Cómo se ordena la tienda: true = pestañas Inicio y Catálogo; false = todo en una sola página. */
+export const CON_PESTANAS: boolean = true;
+
 export const SEASONS: Record<Exclude<Temporada, "Ninguna">, { bg: string; fg: string; title: string; text: string }> = {
   Navidad: { bg: "#5A6635", fg: "#FFFDF8", title: "Navidad en Bloom", text: "Reserva tus tortas, cajas dulces y mesas de postres para diciembre." },
   "Año Nuevo": { bg: "#F6E9C8", fg: "#6A4A12", title: "Recibe el año con algo dulce", text: "Postres y mesas dulces para tu celebración de fin de año." },
@@ -12,29 +15,6 @@ export const SEASONS: Record<Exclude<Temporada, "Ninguna">, { bg: string; fg: st
   "Fiestas Patrias": { bg: "#F7DDE3", fg: "#7E2F47", title: "Fiestas Patrias dulces", text: "Pies, tortas y postres para compartir en septiembre." },
   Primavera: { bg: "#E6EAD2", fg: "#3F4A1F", title: "Llegó la primavera", text: "Tartaletas de berries y postres frescos de temporada." },
 };
-
-export const PACKS = [
-  { name: "Mesa dulce", desc: "Tortas, postres y dulces coordinados para tu celebración." },
-  { name: "Cajas de galletas para regalar", desc: "Galletas en caja de regalo, ideales para un detalle." },
-  { name: "Caja de desayuno dulce", desc: "Desayuno sorpresa con mini tortas y algo rico para empezar el día." },
-];
-
-export type ParteTorta = "size" | "sponge" | "filling" | "cover";
-
-export const STEPS: { key: ParteTorta; title: string; options: string[] }[] = [
-  { key: "size", title: "Tamaño", options: ["18 cm · 10 porciones", "26 cm · 20 a 25 porciones", "Otro tamaño"] },
-  { key: "sponge", title: "Bizcocho", options: ["Genovés", "Chocolate húmedo", "Genovés sin gluten"] },
-  { key: "filling", title: "Relleno", options: ["Manjar", "Ganache de chocolate", "Confit de frambuesa", "Tres leches"] },
-  { key: "cover", title: "Cobertura", options: ["Crema tipo chantilly", "Chocolate", "Merengue"] },
-];
-
-export const TORTA_INICIAL: Record<ParteTorta, string> = {
-  size: "26 cm · 20 a 25 porciones",
-  sponge: "Genovés",
-  filling: "Manjar",
-  cover: "Crema tipo chantilly",
-};
-
 
 /** Preguntas frecuentes, con los datos de la Configuración. */
 export function faq(c: Config): { q: string; a: string }[] {

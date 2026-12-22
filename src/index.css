@@ -34,7 +34,7 @@
   :root { color-scheme: light; }
   html { scroll-behavior: smooth; }
   /* Las secciones no quedan tapadas por la cabecera fija al saltar a ellas. */
-  section[id], main > section { scroll-margin-top: 104px; }
+  section[id], main > section { scroll-margin-top: var(--alto-cabecera, 126px); }
   body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); }
   a { color: var(--color-cocoa); }
   a:hover { color: var(--color-cocoa-dark); }

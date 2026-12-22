@@ -2,7 +2,7 @@
 
 Tienda pública y app de gestión de Bloom, pastelería casera en Retiro.
 
-- **Tienda** (la página principal): catálogo, caja dulce con despacho y abono, "Arma tu torta", packs, encargos y preguntas frecuentes. Los pedidos llegan a la gestión y por WhatsApp.
+- **Tienda** (la página principal): catálogo, pedido con despacho y abono, "Arma tu torta", encargos y preguntas frecuentes. Los pedidos llegan a la gestión y por WhatsApp.
 - **App de gestión** ([`/gestion/`](https://marinf-lab.github.io/Bloom/gestion/), solo para la dueña): pedidos con cupos, agenda, catálogo, recetas con costo y margen, clientes, insumos, resumen y **Configuración** de la tienda.
 
 ## Comandos
@@ -55,5 +55,13 @@ Las dos páginas se instalan como apps separadas (Android con Chrome: ⋮ → *I
 ## Dónde se cambia cada cosa
 
 - Contacto, despacho, temporada, catálogo y precios: desde la gestión (**Configuración** y **Catálogo**). Los valores iniciales están en `src/core/modelo.ts` y `src/data/productos.ts`.
-- Packs, "Arma tu torta" y textos fijos de la tienda: `src/data/tienda.ts`.
+- Pasos y opciones de "Arma tu torta": en la gestión, Configuración.
+- Textos fijos de la tienda: `src/data/tienda.ts`.
 - Recetas e insumos iniciales y datos del modo ejemplo: `src/data/gestion.ts`.
+
+## Tienda con pestañas o en una sola página
+
+La tienda tiene dos presentaciones con el mismo contenido. Se elige con `CON_PESTANAS` en `src/data/tienda.ts`:
+
+- `true` (la actual): pestañas Inicio y Catálogo.
+- `false`: todo en una sola página, sin pestañas.

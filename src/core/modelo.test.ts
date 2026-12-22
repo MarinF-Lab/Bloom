@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONFIG_INICIAL, idCliente, normalizarConfig, normalizarPedido, normalizarProducto, normalizarReceta, telefonoLegible } from "./modelo";
+import { CONFIG_INICIAL, TORTA_INICIAL, idCliente, normalizarConfig, normalizarPedido, normalizarProducto, normalizarReceta, telefonoLegible } from "./modelo";
 
 describe("normalizar", () => {
   it("completa la configuración con los valores iniciales", () => {
@@ -11,6 +11,26 @@ describe("normalizar", () => {
     expect(c.cuposPorDia).toBe(1);
     expect(c.zonas).toEqual(CONFIG_INICIAL.zonas);
     expect(c.temporada).toBe("Navidad");
+  });
+  it("limpia los pasos de Arma tu torta", () => {
+    expect(normalizarConfig({}).torta).toEqual(TORTA_INICIAL);
+    const t = normalizarConfig({
+      torta: {
+        activa: false,
+        pasos: [
+          { key: "a", titulo: " Tamaño ", opciones: [" 18 cm ", "18 cm", "", 5] },
+          { key: "a", titulo: "Relleno", opciones: ["Manjar"] },
+          { key: "c", titulo: "", opciones: ["x"] },
+          { key: "d", titulo: "Vacío", opciones: [] },
+        ],
+      },
+    }).torta;
+    expect(t.activa).toBe(false);
+    expect(t.pasos).toEqual([
+      { key: "a", titulo: "Tamaño", opciones: ["18 cm"] },
+      { key: "a_", titulo: "Relleno", opciones: ["Manjar"] },
+    ]);
+    expect(normalizarConfig({ torta: { pasos: [] } }).torta).toEqual({ activa: true, pasos: [] });
   });
   it("limpia un producto", () => {
     const p = normalizarProducto("x", { name: " Kuchen ", price: -5, tags: ["Nuevo", "Raro"], kind: "otro" });
