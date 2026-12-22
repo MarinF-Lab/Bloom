@@ -41,7 +41,7 @@ export function DetalleProducto({ producto: p, enCaja, onConfirmar, onCerrar }: 
   const boton = "flex min-h-[52px] items-center justify-center rounded-[26px] px-5 text-[15px] font-medium";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(78,52,36,0.45)] sm:items-center sm:p-6" onClick={onCerrar}>
+    <div className="velo fixed inset-0 z-50 flex items-end justify-center bg-[rgba(78,52,36,0.45)] sm:items-center sm:p-6" onClick={onCerrar}>
       <div
         ref={caja}
         tabIndex={-1}
@@ -49,7 +49,7 @@ export function DetalleProducto({ producto: p, enCaja, onConfirmar, onCerrar }: 
         aria-modal="true"
         aria-labelledby="detalle-nombre"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[94dvh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-[28px] bg-paper outline-none sm:max-h-[90vh] sm:min-h-[460px] sm:flex-row sm:rounded-[28px]"
+        className="sube flex max-h-[94dvh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-[28px] bg-paper outline-none sm:max-h-[90vh] sm:min-h-[460px] sm:flex-row sm:rounded-[28px]"
       >
         <div className="relative flex aspect-[4/3] w-full flex-none items-center justify-center text-cocoa sm:aspect-auto sm:w-1/2" style={{ background: TINTS[p.kind] }}>
           {foto ? <img src={foto} alt={`Foto de ${p.name}`} className="absolute inset-0 size-full object-cover" /> : <Ilus size={120} />}

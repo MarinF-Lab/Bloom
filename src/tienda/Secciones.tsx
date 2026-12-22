@@ -1,46 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { ENCARGO_TIPOS, PACKS, faq } from "../data/tienda";
+import { ChevronDown } from "../ui/icons";
+import { ENCARGO_TIPOS, faq } from "../data/tienda";
 import { fechaLarga, linkWhatsApp } from "../core/cart";
 import { soloDigitos } from "../core/modelo";
 import { enviarPedidoTienda } from "../store/useTiendaPublica";
 import { instagramUrl, useTienda, whatsappUrl } from "./contexto";
-import { Gift } from "../ui/icons";
 import { Gatito } from "../ui/Logo";
 import { Eyebrow, H2, area, campo, externo } from "./comun";
 
 const CAJA = "mx-auto max-w-[1180px] px-6";
-
-export function Packs() {
-  const { config } = useTienda();
-  return (
-    <section id="packs" className="bg-honey">
-      <div className={CAJA + " flex flex-col gap-[26px] py-16"}>
-        <div>
-          <Eyebrow className="text-honey-ink">PACKS Y CAJAS</Eyebrow>
-          <H2 className="mt-1.5">Para regalar y celebrar</H2>
-        </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
-          {PACKS.map((k) => (
-            <article key={k.name} className="flex flex-col gap-2.5 rounded-3xl bg-paper p-[22px]">
-              <div className="flex size-[52px] items-center justify-center rounded-2xl bg-rose-soft text-rose-deep">
-                <Gift size={26} />
-              </div>
-              <h3 className="m-0 font-display text-[26px] font-semibold leading-[1.1]">{k.name}</h3>
-              <p className="m-0 flex-1 text-[14px] leading-[1.55] text-muted">{k.desc}</p>
-              <a
-                href={linkWhatsApp(config.whatsapp, "Hola Bloom, quiero cotizar: " + k.name)}
-                {...externo}
-                className="flex min-h-11 items-center self-start rounded-[22px] bg-cocoa px-5 text-[14px] font-medium text-cream"
-              >
-                Cotizar
-              </a>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function Encargos() {
   const { config } = useTienda();
@@ -144,12 +112,15 @@ export function Preguntas() {
           <Eyebrow>PREGUNTAS FRECUENTES</Eyebrow>
           <H2 className="mt-1.5">Antes de pedir</H2>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4">
+        <div className="grid items-start gap-3 md:grid-cols-2">
           {faq(config).map((f) => (
-            <div key={f.q} className="flex flex-col gap-1.5 rounded-[20px] bg-cream px-5 py-[18px]">
-              <h3 className="m-0 text-[15px] font-semibold">{f.q}</h3>
-              <p className="m-0 text-[14px] leading-[1.6] text-muted">{f.a}</p>
-            </div>
+            <details key={f.q} name="preguntas" className="rounded-[20px] bg-cream">
+              <summary className="flex min-h-14 items-center justify-between gap-3 rounded-[20px] px-5 py-3">
+                <h3 className="m-0 text-[15px] font-semibold">{f.q}</h3>
+                <span className="flecha flex-none text-cocoa"><ChevronDown size={18} /></span>
+              </summary>
+              <p className="m-0 px-5 pb-[18px] text-[14px] leading-[1.6] text-muted">{f.a}</p>
+            </details>
           ))}
         </div>
       </div>

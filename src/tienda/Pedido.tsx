@@ -1,15 +1,30 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fechaMinima, linkWhatsApp, mensajePedido, resumen, type Cantidades } from "../core/cart";
 import { soloDigitos } from "../core/modelo";
 import { clp } from "../core/money";
 import { enviarPedidoTienda } from "../store/useTiendaPublica";
 import { Chat } from "../ui/icons";
 import { Gatito } from "../ui/Logo";
-import { Eyebrow, area, campo, externo } from "./comun";
+import { area, campo, externo } from "./comun";
 import { instagramUrl, textoAnticipacion, useTienda } from "./contexto";
 
-export function Pedido({ qty, onQty, zone, onZone, onEnviado }: { qty: Cantidades; onQty: (id: string, n: number) => void; zone: string; onZone: (z: string) => void; onEnviado: () => void }) {
+/** El pedido (la "caja"): hoja que sube desde abajo en el celular y ventana al centro en el computador. */
+export function Pedido({ qty, onQty, zone, onZone, onEnviado, onCerrar }: { qty: Cantidades; onQty: (id: string, n: number) => void; zone: string; onZone: (z: string) => void; onEnviado: () => void; onCerrar: () => void }) {
   const { config, productos, conCuenta } = useTienda();
+  const caja = useRef<HTMLDivElement>(null);
+
+  // Esc cierra; el fondo no se mueve mientras está abierta.
+  useEffect(() => {
+    caja.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onCerrar();
+    addEventListener("keydown", esc);
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      removeEventListener("keydown", esc);
+      document.body.style.overflow = antes;
+    };
+  }, [onCerrar]);
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [fecha, setFecha] = useState("");
@@ -52,18 +67,29 @@ export function Pedido({ qty, onQty, zone, onZone, onEnviado }: { qty: Cantidade
   }
 
   return (
-    <section id="pedido" className="border-y border-line bg-paper">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-start gap-7 px-6 py-[72px]">
+    <div className="velo fixed inset-0 z-50 flex items-end justify-center bg-[rgba(78,52,36,0.45)] sm:items-center sm:p-6" onClick={onCerrar}>
+      <div
+        ref={caja}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pedido-titulo"
+        onClick={(e) => e.stopPropagation()}
+        className="sube flex max-h-[94dvh] w-full max-w-[1000px] flex-col overflow-hidden rounded-t-[28px] bg-paper outline-none sm:max-h-[90vh] sm:rounded-[28px]"
+      >
+        <header className="flex flex-none items-center justify-between gap-3 border-b border-line px-6 py-3.5">
+          <h2 id="pedido-titulo" className="m-0 font-display text-[30px] font-semibold leading-none">Tu pedido</h2>
+          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="flex size-11 items-center justify-center rounded-full border border-line bg-cream p-0 text-cocoa">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </header>
+      <div className="flex flex-wrap items-start gap-7 overflow-y-auto px-6 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <div className="flex min-w-0 flex-[1.3_1_440px] flex-col gap-4">
-          <div>
-            <Eyebrow>TU PEDIDO</Eyebrow>
-            <h2 className="mt-1.5 mb-0 font-display text-[36px] font-semibold leading-[1.05] sm:text-[44px]">Arma tu caja dulce</h2>
-          </div>
           {vacio && (
             <div className="flex flex-col items-center gap-2.5 rounded-[22px] bg-cream p-[26px] text-center">
               <Gatito width={96} />
               <div className="text-[15px] text-muted">{estado === "enviado" ? "¡Gracias! Recibimos tu pedido y te escribiremos para confirmarlo." : "Tu caja está vacía. El gatito está esperando algo dulce."}</div>
-              <a href="#catalogo" className="text-[14px] font-medium underline">Ir al catálogo</a>
+              <a href="#catalogo" onClick={onCerrar} className="text-[14px] font-medium underline">Ir al catálogo</a>
             </div>
           )}
           {cart.map((p) => {
@@ -147,7 +173,7 @@ export function Pedido({ qty, onQty, zone, onZone, onEnviado }: { qty: Cantidade
           {!config.abierta ? (
             <div className="rounded-2xl bg-sand px-4 py-3 text-center text-[14px] text-muted">Por ahora no estamos recibiendo pedidos.</div>
           ) : vacio ? (
-            <a href="#catalogo" className="flex min-h-[50px] items-center justify-center gap-2 rounded-[25px] bg-sand font-medium text-muted">Agrega productos para pedir</a>
+            <a href="#catalogo" onClick={onCerrar} className="flex min-h-[50px] items-center justify-center gap-2 rounded-[25px] bg-sand font-medium text-muted">Agrega productos para pedir</a>
           ) : (
             <button type="button" onClick={enviar} className="flex min-h-[50px] items-center justify-center gap-2 rounded-[25px] border-none bg-cocoa font-medium text-cream">
               <Chat size={18} />
@@ -160,6 +186,7 @@ export function Pedido({ qty, onQty, zone, onZone, onEnviado }: { qty: Cantidade
           <a href={instagramUrl(config.instagram)} {...externo} className="flex min-h-12 items-center justify-center rounded-3xl border-[1.5px] border-cocoa text-[14px] font-medium text-cocoa">Pedir por Instagram</a>
         </aside>
       </div>
-    </section>
+      </div>
+    </div>
   );
 }

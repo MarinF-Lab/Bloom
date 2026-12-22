@@ -1,4 +1,4 @@
-import { SEASONS } from "../data/tienda";
+import { CON_PESTANAS, SEASONS } from "../data/tienda";
 import { clp } from "../core/money";
 import { useEffect, useState } from "react";
 import { Bag, Calendar, Chat, Clock, Instagram, Sparkle, Truck } from "../ui/icons";
@@ -30,12 +30,14 @@ export function AvisoTemporada() {
   );
 }
 
-/** Cabecera fija: logo grande al centro, WhatsApp a la izquierda y "Mi pedido" a la derecha. */
-export function Cabecera({ cartCount }: { cartCount: number }) {
+export type Pestana = "inicio" | "catalogo";
+
+/** Cabecera fija: logo grande al centro, WhatsApp a la izquierda, "Mi pedido" a la derecha y, abajo, las pestañas. */
+export function Cabecera({ cartCount, pestana, onPedido }: { cartCount: number; pestana: Pestana; onPedido: () => void }) {
   const { config } = useTienda();
   const [abajo, setAbajo] = useState(false);
 
-  // Al bajar, la cabecera se achica y muestra una sombra.
+  // Al bajar, la cabecera se achica (la sombra va en index.css).
   useEffect(() => {
     const revisar = () => setAbajo(window.scrollY > 60);
     revisar();
@@ -45,7 +47,7 @@ export function Cabecera({ cartCount }: { cartCount: number }) {
 
   const redondo = "flex size-12 items-center justify-center rounded-full transition-colors";
   return (
-    <header className={"sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur transition-shadow " + (abajo ? "shadow-[0_4px_18px_rgba(78,52,36,0.12)]" : "")}>
+    <header data-abajo={abajo} className="cabecera sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
       <div className={"mx-auto grid max-w-[1180px] grid-cols-[1fr_auto_1fr] items-center px-5 transition-[padding] " + (abajo ? "py-1.5" : "py-3")}>
         <a href={whatsappUrl(config.whatsapp)} {...externo} aria-label="Escríbenos por WhatsApp" className={redondo + " justify-self-start border border-line bg-paper text-cocoa"}>
           <Chat size={22} />
@@ -58,15 +60,30 @@ export function Cabecera({ cartCount }: { cartCount: number }) {
             }
           />
         </a>
-        <a href="#pedido" aria-label={`Mi pedido (${cartCount})`} className={redondo + " relative justify-self-end bg-cocoa text-cream"}>
+        <button type="button" onClick={onPedido} aria-label={`Mi pedido (${cartCount})`} className={redondo + " relative justify-self-end border-none bg-cocoa p-0 text-cream"}>
           <Bag size={22} />
           {cartCount > 0 && (
             <span aria-hidden="true" className="absolute -top-1 -right-1 flex h-[22px] min-w-[22px] items-center justify-center rounded-full border-2 border-cream bg-rose-deep px-1 text-[11px] font-semibold text-paper">
               {cartCount}
             </span>
           )}
-        </a>
+        </button>
       </div>
+      {CON_PESTANAS && <nav aria-label="Secciones de la tienda" className="mx-auto flex max-w-[1180px] justify-center gap-1 px-5 pb-2.5">
+        {([["inicio", "Inicio"], ["catalogo", "Catálogo"]] as const).map(([k, t]) => {
+          const on = pestana === k;
+          return (
+            <a
+              key={k}
+              href={"#" + k}
+              aria-current={on ? "page" : undefined}
+              className={"flex min-h-11 min-w-[128px] items-center justify-center rounded-[22px] px-5 text-[15px] font-medium transition-colors " + (on ? "bg-cocoa text-cream" : "text-cocoa")}
+            >
+              {t}
+            </a>
+          );
+        })}
+      </nav>}
     </header>
   );
 }
@@ -87,9 +104,11 @@ export function Portada() {
           <a href="#catalogo" className="flex min-h-12 items-center rounded-3xl bg-cocoa px-[26px] font-medium text-cream">
             Ver catálogo
           </a>
-          <a href="#arma" className="flex min-h-12 items-center rounded-3xl bg-rose px-[26px] font-medium text-rose-ink">
-            Arma tu torta
-          </a>
+          {config.torta.activa && config.torta.pasos.length > 0 && (
+            <a href="#arma" className="flex min-h-12 items-center rounded-3xl bg-rose px-[26px] font-medium text-rose-ink">
+              Arma tu torta
+            </a>
+          )}
         </div>
         <div className="flex flex-wrap gap-2 text-[13px] font-medium">
           <span className="flex items-center gap-1.5 rounded-[14px] bg-olive-soft px-3 py-2 text-olive-ink">

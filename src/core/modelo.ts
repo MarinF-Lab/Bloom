@@ -39,6 +39,45 @@ export interface Config {
   abonoPct: number;
   cuposPorDia: number;
   temporada: Temporada;
+  /** "Arma tu torta" de la tienda: pasos y opciones, sin precio (se cotiza por WhatsApp). */
+  torta: Torta;
+}
+
+export interface PasoTorta {
+  key: string;
+  titulo: string;
+  opciones: string[];
+}
+
+export interface Torta {
+  /** Si está apagada, la tienda no muestra "Arma tu torta". */
+  activa: boolean;
+  pasos: PasoTorta[];
+}
+
+export const TORTA_INICIAL: Torta = {
+  activa: true,
+  pasos: [
+    { key: "size", titulo: "Tamaño", opciones: ["18 cm · 10 porciones", "26 cm · 20 a 25 porciones", "Otro tamaño"] },
+    { key: "sponge", titulo: "Bizcocho", opciones: ["Genovés", "Chocolate húmedo", "Genovés sin gluten"] },
+    { key: "filling", titulo: "Relleno", opciones: ["Manjar", "Ganache de chocolate", "Confit de frambuesa", "Tres leches"] },
+    { key: "cover", titulo: "Cobertura", opciones: ["Crema tipo chantilly", "Chocolate", "Merengue"] },
+  ],
+};
+
+/** Limpia los pasos: sin títulos ni opciones vacías o repetidas; quita los pasos que quedan sin opciones. */
+export function limpiarPasos(pasos: { key?: unknown; titulo?: unknown; opciones?: unknown }[]): PasoTorta[] {
+  const vistos = new Set<string>();
+  return pasos
+    .map((p, i) => {
+      const titulo = str(p?.titulo).trim();
+      const opciones = [...new Set((Array.isArray(p?.opciones) ? p.opciones : []).map((o) => str(o).trim()).filter(Boolean))];
+      let key = str(p?.key).trim() || `paso${i}`;
+      while (vistos.has(key)) key += "_";
+      vistos.add(key);
+      return { key, titulo, opciones };
+    })
+    .filter((p) => p.titulo && p.opciones.length);
 }
 
 export const CONFIG_INICIAL: Config = {
@@ -60,6 +99,7 @@ export const CONFIG_INICIAL: Config = {
   abonoPct: 50,
   cuposPorDia: 5,
   temporada: "Navidad",
+  torta: TORTA_INICIAL,
 };
 
 export interface Producto {
@@ -179,6 +219,16 @@ export function normalizarConfig(c: Crudo | null | undefined): Config {
     abonoPct: Math.min(100, Math.max(0, num(x.abonoPct, I.abonoPct))),
     cuposPorDia: Math.max(1, Math.round(num(x.cuposPorDia, I.cuposPorDia))),
     temporada: de(x.temporada, TEMPORADAS, I.temporada),
+    torta: normalizarTorta(x.torta),
+  };
+}
+
+function normalizarTorta(v: unknown): Torta {
+  if (!v || typeof v !== "object") return TORTA_INICIAL;
+  const t = v as Crudo;
+  return {
+    activa: bool(t.activa, true),
+    pasos: Array.isArray(t.pasos) ? limpiarPasos(t.pasos as Crudo[]) : TORTA_INICIAL.pasos,
   };
 }
 

@@ -1,0 +1,66 @@
+/* CSS moderno, en su propio archivo sin nada de Tailwind: su compilador borra las reglas que aún no conoce
+   (scroll-state, ::picker). donde el navegador no lo conoce, todo queda como antes (sin animación o con el control normal). */
+
+/* Menús desplegables con los colores de Bloom. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { align-items: center; justify-content: space-between; }
+  select::picker-icon { content: ""; width: 9px; height: 9px; margin: -4px 4px 0 8px; flex: none; border: solid var(--color-cocoa); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s; }
+  select:open::picker-icon { rotate: 225deg; margin-top: 4px; }
+  ::picker(select) {
+    margin-block: 6px; padding: 6px; border: 1px solid var(--color-line-2); border-radius: 18px;
+    background: var(--color-paper); color: var(--color-ink); box-shadow: 0 12px 32px rgba(78, 52, 36, 0.2);
+    opacity: 0; translate: 0 -8px;
+    transition: opacity 0.18s ease-out, translate 0.18s ease-out, display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+  }
+  ::picker(select):popover-open { opacity: 1; translate: 0 0; }
+  @starting-style { ::picker(select):popover-open { opacity: 0; translate: 0 -8px; } }
+  option { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 12px; font-size: 15px; }
+  option:hover, option:focus-visible { background: var(--color-sand); outline: none; }
+  option:checked { background: var(--color-rose); color: var(--color-rose-ink); font-weight: 500; }
+  option::checkmark { order: 1; margin-left: auto; }
+}
+
+/* Los cuadros de texto crecen con lo que se escribe. */
+@supports (field-sizing: content) {
+  textarea { field-sizing: content; min-height: 88px; max-height: 45dvh; resize: none !important; }
+}
+
+/* Acordeones: se abren hasta su alto real, sin medirlo con JavaScript. */
+:root { interpolate-size: allow-keywords; }
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary .flecha { transition: rotate 0.25s; }
+details[open] > summary .flecha { rotate: 180deg; }
+details::details-content { block-size: 0; overflow: clip; transition: block-size 0.28s ease-out, content-visibility 0.28s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+
+/* Entradas: el fondo aparece, la hoja sube y los avisos asoman desde abajo. */
+.velo { transition: opacity 0.22s ease-out; }
+.sube { transition: translate 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.asoma { transition: translate 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease-out; }
+@starting-style {
+  .velo { opacity: 0; }
+  .sube { translate: 0 100%; }
+  .asoma { opacity: 0; translate: 0 24px; }
+}
+@media (min-width: 640px) {
+  @starting-style { .sube { translate: 0 24px; } }
+}
+
+/* Sombra de la cabecera solo cuando está pegada arriba. Sin soporte, la pone data-abajo (Cabecera.tsx). */
+.cabecera::after { content: ""; position: absolute; inset: 100% 0 auto; height: 16px; pointer-events: none; background: linear-gradient(rgba(78, 52, 36, 0.13), transparent); opacity: 0; transition: opacity 0.2s; }
+@supports not (container-type: scroll-state) {
+  .cabecera[data-abajo="true"]::after { opacity: 1; }
+}
+@supports (container-type: scroll-state) {
+  .cabecera { container: cabecera / scroll-state; }
+  @container cabecera scroll-state(stuck: top) {
+    .cabecera::after { opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details::details-content { transition: none !important; }
+  ::picker(select) { transition: none !important; }
+}
