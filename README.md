@@ -39,7 +39,7 @@ En la [consola de Firebase](https://console.firebase.google.com/project/bloom-52
 3. **Firestore Database → Crear base de datos** (modo producción).
 4. **Firestore → Reglas:** pegar el contenido de `firestore.rules` y **Publicar** (o `firebase deploy --only firestore:rules`). Cada vez que cambie ese archivo hay que publicarlo de nuevo.
 
-Para probar la gestión en el computador sin Firebase: `npm run dev` y abrir `http://localhost:5173/?gestion&prueba` (datos en memoria; solo funciona en `localhost`).
+Para probar la gestión en el computador sin Firebase: `npm run dev` y abrir `http://localhost:5173/?gestion&prueba` (datos en memoria). Por ahora también funciona en la web publicada: https://marinf-lab.github.io/Bloom/gestion/?prueba (temporal, sin datos reales).
 
 ## Instalar en el teléfono
 
